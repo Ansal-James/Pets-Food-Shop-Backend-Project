@@ -196,6 +196,24 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Payment order created successfully.
+        /// </summary>
+        public static string PaymentOrderCreated {
+            get {
+                return ResourceManager.GetString("PaymentOrderCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment verified successfully.
+        /// </summary>
+        public static string PaymentVerified {
+            get {
+                return ResourceManager.GetString("PaymentVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Order Placed Successfully.
         /// </summary>
         public static string PlaceOrder {

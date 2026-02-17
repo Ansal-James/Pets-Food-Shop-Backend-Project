@@ -177,6 +177,14 @@
     <value>Order Fetched</value>
     <comment>order</comment>
   </data>
+  <data name="PaymentOrderCreated" xml:space="preserve">
+    <value>Payment order created successfully</value>
+    <comment>payment</comment>
+  </data>
+  <data name="PaymentVerified" xml:space="preserve">
+    <value>Payment verified successfully</value>
+    <comment>payment</comment>
+  </data>
   <data name="PlaceOrder" xml:space="preserve">
     <value>Order Placed Successfully</value>
     <comment>order</comment>

@@ -17,14 +17,12 @@ namespace PFS.Infrastructure.Data
         public DbSet<CartItem> CartItems => Set<CartItem>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // =========================
-            // MONEY PRECISION
-            // =========================
             modelBuilder.Entity<Product>()
                 .Property(p => p.Price)
                 .HasPrecision(18, 2);
@@ -50,10 +48,7 @@ namespace PFS.Infrastructure.Data
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // =========================
-            // CART (CRITICAL FIX)
-            // =========================
-
+        
             // User → Cart (one-to-many in DB, one active cart by logic)
             modelBuilder.Entity<Cart>()
                 .HasOne(c => c.User)
@@ -80,9 +75,7 @@ namespace PFS.Infrastructure.Data
                 .HasForeignKey(ci => ci.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // =========================
-            // ORDER
-            // =========================
+         
             modelBuilder.Entity<OrderItem>()
                 .HasOne(oi => oi.Order)
                 .WithMany(o => o.OrderItems)

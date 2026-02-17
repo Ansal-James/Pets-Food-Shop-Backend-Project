@@ -63,7 +63,7 @@ namespace PFS.Infrastructure.Services
             order.TotalAmount = totalAmount;
 
             // Dummy payment 
-            order.Status = OrderStatus.Confirmed;
+            //order.Status = OrderStatus.Confirmed;
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
@@ -71,7 +71,7 @@ namespace PFS.Infrastructure.Services
             // Clear cart after order
             await _cartService.ClearCartAsync(userId);
 
-            return MapToResponseDto(order);
+            return await MapToResponseDtoAsync(order);
         }
         public async Task<List<OrderResponseDto>> GetUserOrdersAsync(Guid userId)
         {
@@ -81,7 +81,14 @@ namespace PFS.Infrastructure.Services
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            return orders.Select(MapToResponseDto).ToList();
+            var response = new List<OrderResponseDto>();
+
+            foreach (var order in orders)
+            {
+                response.Add(await MapToResponseDtoAsync(order));
+            }
+
+            return response;
         }
         public async Task<OrderResponseDto> GetUserOrderByIdAsync(Guid userId, Guid orderId)
         {
@@ -92,7 +99,7 @@ namespace PFS.Infrastructure.Services
             if (order == null)
                 throw new NotFoundException("Order not found");
 
-            return MapToResponseDto(order);
+            return await MapToResponseDtoAsync(order);
         }
         public async Task<List<OrderResponseDto>> GetAllOrdersAsync()
         {
@@ -101,7 +108,14 @@ namespace PFS.Infrastructure.Services
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            return orders.Select(MapToResponseDto).ToList();
+            var response = new List<OrderResponseDto>();
+
+            foreach (var order in orders)
+            {
+                response.Add(await MapToResponseDtoAsync(order));
+            }
+
+            return response;
         }
         public async Task UpdateOrderStatusAsync(Guid orderId, string status)
         {
@@ -117,12 +131,20 @@ namespace PFS.Infrastructure.Services
             await _context.SaveChangesAsync();
         }
 
-        private static OrderResponseDto MapToResponseDto(Order order)
+        private async Task<OrderResponseDto> MapToResponseDtoAsync(Order order)
         {
+            var payment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.OrderId == order.Id);
+
+            var paymentStatus = payment == null
+                ? "Pending"
+                : payment.Status.ToString();
+
             return new OrderResponseDto
             {
                 OrderId = order.Id,
-                Status = order.Status.ToString(),
+                OrderStatus = order.Status.ToString(),
+                PaymentStatus = paymentStatus,
                 TotalAmount = order.TotalAmount,
                 CreatedAt = order.CreatedAt,
                 Items = order.OrderItems.Select(oi => new OrderItemResponseDto
@@ -135,5 +157,6 @@ namespace PFS.Infrastructure.Services
                 }).ToList()
             };
         }
+
     }
 }
