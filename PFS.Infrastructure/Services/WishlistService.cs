@@ -2,6 +2,7 @@
 using PFS.Application.DTOs.Wishlist;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Infrastructure.Data;
 using System;
@@ -26,7 +27,7 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(p => p.Id == productId && p.IsActive);
 
             if (product == null)
-                throw new NotFoundException("Product not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             // Get or create wishlist (NO Include)
             var wishlist = await _context.Wishlists
@@ -52,7 +53,7 @@ namespace PFS.Infrastructure.Services
                     wi.ProductId == productId);
 
             if (alreadyAdded)
-                throw new AlreadyExisitException("Product already in wishlist");
+                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
 
             _context.WishlistItems.Add(new WishlistItem
             {
@@ -97,7 +98,7 @@ namespace PFS.Infrastructure.Services
                         w.UserId == userId));
 
             if (wishlistItem == null)
-                throw new NotFoundException("Product not found in wishlist");
+                throw new NotFoundException(FailureApiMessages.isempty);
 
             _context.WishlistItems.Remove(wishlistItem);
             await _context.SaveChangesAsync();

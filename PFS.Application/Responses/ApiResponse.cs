@@ -21,13 +21,13 @@ namespace PFS.Application.Responses
                 Data = data
             };
         }
-        public static ApiResponse<T> FailureResponse(string message)
+        public static ApiResponse<T> FailureResponse(string message, T? data=default)
         {
             return new ApiResponse<T>
             {
                 Success = false,
                 Message = message,
-                Data = default
+                Data = data
             };
         }
     }

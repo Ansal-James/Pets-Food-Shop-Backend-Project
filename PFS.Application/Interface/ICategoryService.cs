@@ -1,4 +1,5 @@
 ﻿using PFS.Application.DTOs.Category;
+using PFS.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +17,7 @@ namespace PFS.Application.Interface
         Task DeleteCategoryAsync(Guid id);
         Task SoftDeleteCategoryAsync(Guid id);
 
-        Task<List<CategoryResponseDto>> GetAllCategoriesAsync();
+        Task<List<CategoryResponseDto>> GetAllCategoriesAsync(string role);
 
         Task<CategoryResponseDto> GetCategoryByIdAsync(Guid id);
     }

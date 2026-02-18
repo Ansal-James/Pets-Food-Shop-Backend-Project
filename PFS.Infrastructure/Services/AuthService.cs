@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using PFS.Application.DTOs.Auth;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
@@ -32,7 +33,7 @@ namespace PFS.Infrastructure.Services
             var val = validation(dto);
             var exisiting = await _context.Users.FirstOrDefaultAsync(s => s.Username == val.Username);
             if (exisiting != null)
-                throw new AlreadyExisitException("This UserName is Already Exist!");
+                throw new AlreadyExisitException(FailureApiMessages.UsernameExists);
 
             
 
@@ -56,10 +57,10 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(x => x.Username == dto.Username);
 
             if (user == null || !VerifyPassword(dto.Password, user.PasswordHash))
-                throw new NotFoundException("Invalid Credentials");
+                throw new NotFoundException(FailureApiMessages.Invalid);
 
             if (user.IsBlocked)
-                throw new UnAuthorizedException("User is Blocked");
+                throw new UnAuthorizedException(FailureApiMessages.UserBlocked);
 
             var refreshToken = _tokenService.CreateRefreshToken();
 
@@ -85,10 +86,10 @@ namespace PFS.Infrastructure.Services
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
 
             if (user.IsBlocked)
-                throw new UnAuthorizedException("Sorry! User is Blocked");
+                throw new UnAuthorizedException(FailureApiMessages.UserBlocked);
 
             if (user == null || user.RefreshToken != dto.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
-                throw new UnAuthorizedException("Invalid refresh token");
+                throw new UnAuthorizedException(FailureApiMessages.RefreshTokenInvalid);
 
             var newAccessToken = _tokenService.CreateToken(user);
             var newRefreshToken = _tokenService.CreateRefreshToken();
@@ -128,7 +129,7 @@ namespace PFS.Infrastructure.Services
             if (securityToken is not JwtSecurityToken jwtSecurityToken ||
                 !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
             {
-                throw new SecurityTokenException("Invalid token");
+                throw new SecurityTokenException(FailureApiMessages.RefreshTokenInvalid);
             }
 
             return principal;

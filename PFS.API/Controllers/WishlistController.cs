@@ -27,7 +27,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _wishlistService.AddToWishlistAsync(userId, productId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.AddWishList));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Added));
         }
 
         [HttpGet]
@@ -35,7 +35,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _wishlistService.GetWishlistAsync(userId);
-            return Ok(ApiResponse<List<WishlistItemResponseDto>>.SuccessResponse(SuccessApiMessages.FetchWishlist,result));
+            return Ok(ApiResponse<List<WishlistItemResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll,result));
         }
 
         [HttpDelete("{productId:guid}")]
@@ -43,7 +43,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _wishlistService.RemoveFromWishlistAsync(userId, productId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.RemoveWishlist));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Remove));
         }
     }
 }

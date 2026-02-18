@@ -23,28 +23,28 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> GetAllUsers()
         {
             var users = await _adminUserService.GetAllUsersAsync();
-            return Ok(ApiResponse<object>.SuccessResponse(SuccessApiMessages.UsersFetched, users));
+            return Ok(ApiResponse<object>.SuccessResponse(SuccessApiMessages.FetchAll, users));
         }
 
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetUserById(Guid id)
         {
             var user = await _adminUserService.GetUserByIdAsync(id);
-            return Ok(ApiResponse<object>.SuccessResponse(SuccessApiMessages.UserFetched, user));
+            return Ok(ApiResponse<object>.SuccessResponse(SuccessApiMessages.Feched, user));
         }
 
         [HttpPut("{id:guid}/block")]
         public async Task<IActionResult> BlockUser(Guid id)
         {
             await _adminUserService.BlockUserAsync(id);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.UserBlocked));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Block));
         }
 
         [HttpPut("{id:guid}/unblock")]
         public async Task<IActionResult> UnblockUser(Guid id)
         {
             await _adminUserService.UnblockUserAsync(id);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.UserUnbloked));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Unbloked));
         }
     }
 }

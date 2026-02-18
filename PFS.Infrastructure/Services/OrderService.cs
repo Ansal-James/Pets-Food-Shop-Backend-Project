@@ -2,6 +2,7 @@
 using PFS.Application.DTOs.Order;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
@@ -30,7 +31,7 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart == null || !cart.CartItems.Any())
-                throw new BadRequestException("Cart is empty");
+                throw new BadRequestException(FailureApiMessages.isempty);
 
             var order = new Order
             {
@@ -69,7 +70,7 @@ namespace PFS.Infrastructure.Services
             await _context.SaveChangesAsync();
 
             // Clear cart after order
-            await _cartService.ClearCartAsync(userId);
+            //await _cartService.ClearCartAsync(userId);
 
             return await MapToResponseDtoAsync(order);
         }
@@ -97,7 +98,7 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
 
             if (order == null)
-                throw new NotFoundException("Order not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             return await MapToResponseDtoAsync(order);
         }
@@ -122,7 +123,7 @@ namespace PFS.Infrastructure.Services
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
 
             if (order == null)
-                throw new NotFoundException("Order not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             if (!Enum.TryParse<OrderStatus>(status, true, out var orderStatus))
                 throw new BadRequestException("Invalid order status");

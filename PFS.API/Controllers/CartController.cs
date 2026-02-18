@@ -24,28 +24,28 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.AddToCartAsync(userId, dto);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.AddedToCart));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Added));
         }
         [HttpPut("{cartItemId:guid}")]
         public async Task<IActionResult> UpdateCartItem(Guid cartItemId, [FromBody] UpdateCartItemDto dto)
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.UpdateCartItemAsync(userId, cartItemId, dto);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.UpdatedCart));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Updated));
         }
         [HttpDelete("{cartItemId:guid}")]
         public async Task<IActionResult> RemoveCartItem(Guid cartItemId)
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.RemoveCartItemAsync(userId, cartItemId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.RemoveCartItem));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Remove));
         }
         [HttpGet]
         public async Task<IActionResult> GetCart()
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _cartService.GetCartAsync(userId);
-            return Ok(ApiResponse<CartResponseDto>.SuccessResponse(SuccessApiMessages.CartFeched,result));
+            return Ok(ApiResponse<CartResponseDto>.SuccessResponse(SuccessApiMessages.Feched,result));
         }
 
     }

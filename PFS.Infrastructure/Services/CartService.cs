@@ -2,6 +2,7 @@
 using PFS.Application.DTOs.Cart;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Infrastructure.Data;
 using System;
@@ -56,14 +57,14 @@ namespace PFS.Infrastructure.Services
 
         public async Task AddToCartAsync(Guid userId, AddToCartDto dto)
         {
-            if (dto.Quantity <= 0)
-                throw new BadRequestException("Quantity must be greater than zero");
-
             var product = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == dto.ProductId && p.IsActive);
 
             if (product == null)
-                throw new NotFoundException("Product not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
+
+            if (dto.Quantity <= 0)
+                throw new BadRequestException(FailureApiMessages.ZeroQuantity);
 
             // Get or create cart (NO Include)
             var cart = await _context.Carts
@@ -82,7 +83,7 @@ namespace PFS.Infrastructure.Services
                 await _context.SaveChangesAsync(); // ensure CartId exists
             }
 
-            // 🔥 ALWAYS query CartItems directly
+            //  ALWAYS query CartItems directly
             var cartItem = await _context.CartItems
                 .FirstOrDefaultAsync(ci =>
                     ci.CartId == cart.Id &&
@@ -108,21 +109,21 @@ namespace PFS.Infrastructure.Services
 
         public async Task UpdateCartItemAsync(Guid userId, Guid cartItemId, UpdateCartItemDto dto)
         {
-            if (dto.Quantity <= 0)
-                throw new BadRequestException("Quantity must be greater than zero");
-
             var cart = await _context.Carts
                 .Include(c => c.CartItems)
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart == null)
-                throw new NotFoundException("Cart not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             var item = cart.CartItems
                 .FirstOrDefault(ci => ci.Id == cartItemId);
 
             if (item == null)
-                throw new NotFoundException("Cart item not found");
+                throw new NotFoundException(FailureApiMessages.ItemNotFound);
+
+            if (dto.Quantity <= 0)
+                throw new BadRequestException(FailureApiMessages.ZeroQuantity);
 
             item.Quantity = dto.Quantity;
             await _context.SaveChangesAsync();
@@ -135,7 +136,7 @@ namespace PFS.Infrastructure.Services
                     _context.Carts.Any(c => c.Id == ci.CartId && c.UserId == userId));
 
             if (cartItem == null)
-                throw new NotFoundException("Cart item not found");
+                throw new NotFoundException(FailureApiMessages.ItemNotFound);
 
             _context.CartItems.Remove(cartItem);
             await _context.SaveChangesAsync();

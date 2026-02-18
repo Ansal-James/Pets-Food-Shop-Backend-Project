@@ -2,7 +2,9 @@
 using PFS.Application.DTOs.Category;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
+using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
 using System;
 using System.Collections.Generic;
@@ -24,7 +26,7 @@ namespace PFS.Infrastructure.Services
             var exists = await _context.Categories
                 .AnyAsync(c => c.Name.ToLower() == dto.Name.ToLower());
             if(exists)
-                throw new AlreadyExisitException("Category with the same name already exists.");
+                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
 
             var cate = new Category
             {
@@ -45,7 +47,7 @@ namespace PFS.Infrastructure.Services
             var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
-                throw new NotFoundException("Category not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
@@ -56,13 +58,22 @@ namespace PFS.Infrastructure.Services
             var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
-                throw new NotFoundException("Category not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             category.IsActive = false;
             await _context.SaveChangesAsync();
         }
-        public async Task<List<CategoryResponseDto>> GetAllCategoriesAsync()
+        public async Task<List<CategoryResponseDto>> GetAllCategoriesAsync(string role)
         {
+            
+            if(role == "Admin")
+            {
+                var cate = await _context.Categories
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+                return cate.Select(MapToResponseDto).ToList();
+            }
             var categories = await _context.Categories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.Name)
@@ -76,7 +87,7 @@ namespace PFS.Infrastructure.Services
             var cate = await _context.Categories
                 .FirstOrDefaultAsync(c => c.Id == id && c.IsActive);
             if(cate == null)
-                throw new NotFoundException("Category not found...");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             return MapToResponseDto(cate);
         }
@@ -87,13 +98,13 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (cate == null)
-                throw new NotFoundException("Category not found");
+                throw new NotFoundException(FailureApiMessages.NotFound);
 
             var duplicate = await _context.Categories
                 .AnyAsync(c => c.Name.ToLower() == dto.Name.ToLower() && c.Id != id);
 
             if (duplicate)
-                throw new AlreadyExisitException("Another category with the same name already exists.");
+                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
 
             cate.Name = dto.Name;
             cate.Description = dto.Description;

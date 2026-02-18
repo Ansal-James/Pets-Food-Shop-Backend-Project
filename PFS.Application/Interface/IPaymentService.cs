@@ -9,7 +9,6 @@ namespace PFS.Application.Interface
 {
     public interface IPaymentService
     {
-        Task<RazorpayOrderResponseDto> CreatePaymentOrderAsync(Guid userId,CreatePaymentDto dto);
-        Task VerifyPaymentAsync(Guid userId,RazorpayVerifyDto dto);
+        Task DemoPaymentSuccessAsync(Guid userId, Guid orderId);
     }
 }

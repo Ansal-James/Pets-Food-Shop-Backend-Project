@@ -26,7 +26,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.CreateOrderAsync(userId, dto);
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.PlaceOrder));
+            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.PlaceOrder, result));
         }
 
         // Get all orders of logged-in user
@@ -35,7 +35,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.GetUserOrdersAsync(userId);
-            return Ok(ApiResponse<List<OrderResponseDto>>.SuccessResponse(SuccessApiMessages.OrderDetails, result));
+            return Ok(ApiResponse<List<OrderResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
         }
 
         // Get single order of logged-in user
@@ -44,7 +44,7 @@ namespace PFS.API.Controllers
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.GetUserOrderByIdAsync(userId, orderId);
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.OrderDetails, result));
+            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.Feched, result));
         }
 
         // Get all orders (Admin)
@@ -53,7 +53,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> GetAllOrders()
         {
             var result = await _orderService.GetAllOrdersAsync();
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.FetchUserOrders));
+            return Ok(ApiResponse<List<OrderResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
         }
 
         // Update order status (Admin)

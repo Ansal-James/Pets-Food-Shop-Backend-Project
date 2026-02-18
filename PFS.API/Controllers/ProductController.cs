@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PFS.API.Helpers;
 using PFS.Application.DTOs.Product;
 using PFS.Application.Interface;
 using PFS.Application.Resources;
@@ -26,7 +27,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto dto)
         {
             var result = await _productService.CreateProductAsync(dto);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.CreateProduct,result));
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Created,result));
         }
 
         // Update product Admin only
@@ -35,7 +36,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> UpdateProduct(Guid id, [FromBody] UpdateProductDto dto)
         {
             var result = await _productService.UpdateProductAsync(id, dto);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.UpdateProduct,result));
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Updated,result));
         }
 
         // Delete product Admin only - Soft delete
@@ -44,7 +45,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> DeleteProduct(Guid id)
         {
             await _productService.DeleteProductAsync(id);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.BlockCategory));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Block));
         }
 
         
@@ -54,8 +55,9 @@ namespace PFS.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
-            var result = await _productService.GetAllProductsAsync();
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchProduct,result));
+            var role = User.Identity?.IsAuthenticated == true ? ClaimsHelper.GetUserRole(User) : "Guest";
+            var result = await _productService.GetAllProductsAsync(role);
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll,result));
         }
 
         // Get product by id
@@ -64,7 +66,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> GetProductById(Guid id)
         {
             var result = await _productService.GetProductByIdAsync(id);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.FetchProduct, result));
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Feched, result));
         }
 
         // Get products by category
@@ -73,7 +75,7 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> GetProductsByCategory(Guid categoryId)
         {
             var result = await _productService.GetProductsByCategoryAsync(categoryId);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchProduct, result));
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
         }
 
         // Search products
@@ -82,8 +84,15 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> SearchProducts([FromQuery] string query)
         {
             var result = await _productService.SearchProductsAsync(query);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchProduct, result));
+
+            var message = result.Any()
+                ? SuccessApiMessages.Feched
+                : FailureApiMessages.NotFound;
+
+            return Ok(ApiResponse<List<ProductResponseDto>>
+                .SuccessResponse(message, result));
         }
+
 
         // Get paginated products
         [AllowAnonymous]
@@ -93,7 +102,7 @@ namespace PFS.API.Controllers
             [FromQuery] int pageSize)
         {
             var result = await _productService.GetPaginatedProductsAsync(pageNo, pageSize);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchProduct, result));
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
         }
     }
 }

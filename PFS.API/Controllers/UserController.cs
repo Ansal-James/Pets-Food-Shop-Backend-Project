@@ -21,14 +21,14 @@ namespace PFS.API.Controllers
         public async Task<IActionResult> SignUp(SignUpDto signUp)
         {
             await _authService.RegisterAsync(signUp);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.SuccessRegistation));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Registration));
         }
         [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginDto login)
         {
             var result = await _authService.LoginAsync(login);
 
-            return Ok(ApiResponse<LoginResponseDto>.SuccessResponse(SuccessApiMessages.LoginSuccess, result));
+            return Ok(ApiResponse<LoginResponseDto>.SuccessResponse(SuccessApiMessages.Loggin, result));
         }
 
         [HttpPost("refresh-token")]

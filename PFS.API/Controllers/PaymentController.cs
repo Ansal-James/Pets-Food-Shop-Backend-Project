@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Asn1.Cmp;
+using PFS.API.Helpers;
 using PFS.Application.DTOs.Payment;
 using PFS.Application.Interface;
 using PFS.Application.Resources;
@@ -22,32 +23,14 @@ namespace PFS.API.Controllers
             _paymentService = paymentService;
         }
 
-        [HttpPost("create")]
-        public async Task<IActionResult> CreatePaymentOrder(
-            [FromBody] CreatePaymentDto dto)
+        [HttpPost("demo-success/{orderId:guid}")]
+        public async Task<IActionResult> DemoPayment(Guid orderId)
         {
-            var userId = Guid.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!
-            );
+            var userId = ClaimsHelper.GetUserId(User);
 
-            var response = await _paymentService
-                .CreatePaymentOrderAsync(userId, dto);
+            await _paymentService.DemoPaymentSuccessAsync(userId, orderId);
 
-            return Ok
-                (ApiResponse<RazorpayOrderResponseDto>.SuccessResponse(SuccessApiMessages.PaymentOrderCreated,response));
-        }
-
-        [HttpPost("verify")]
-        public async Task<IActionResult> VerifyPayment(
-            [FromBody] RazorpayVerifyDto dto)
-        {
-            var userId = Guid.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!
-            );
-
-            await _paymentService.VerifyPaymentAsync(userId, dto);
-
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.PaymentVerified));
+            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.PamentSuccessfull));
         }
     }
 }

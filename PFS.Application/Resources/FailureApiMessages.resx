@@ -117,8 +117,56 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="alreadyexists" xml:space="preserve">
+    <value>Item Is Already Exist</value>
+    <comment>when the item is in the catogory,cart and other</comment>
+  </data>
+  <data name="CartEmpty" xml:space="preserve">
+    <value>Cart is empty</value>
+    <comment>cart</comment>
+  </data>
+  <data name="Invalid" xml:space="preserve">
+    <value>Invalid Credentials</value>
+    <comment>when login, user enter wrong password or username</comment>
+  </data>
+  <data name="isempty" xml:space="preserve">
+    <value>Oops... Its empty !</value>
+    <comment>to show when the cart, wishlist and other are empty</comment>
+  </data>
+  <data name="ItemNotFound" xml:space="preserve">
+    <value>Item is Not Found</value>
+    <comment>when the item in the whichlist, cart, other are not found</comment>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Result Not Found !</value>
+    <comment>404</comment>
+  </data>
   <data name="PaymentFailed" xml:space="preserve">
     <value>Payment verification failed</value>
     <comment>payment</comment>
+  </data>
+  <data name="RefreshTokenInvalid" xml:space="preserve">
+    <value>Invalid refresh token</value>
+    <comment>Shown when refresh token does not exist or is tampered</comment>
+  </data>
+  <data name="UnAuthorized" xml:space="preserve">
+    <value>You are not authenticated. Please login.</value>
+    <comment>401</comment>
+  </data>
+  <data name="UserBlocked" xml:space="preserve">
+    <value>User is Blocked</value>
+    <comment>User is Blocked already</comment>
+  </data>
+  <data name="UsernameExists" xml:space="preserve">
+    <value>Username already exists</value>
+    <comment>Shown during signup if username already exists</comment>
+  </data>
+  <data name="UserNotBlocked" xml:space="preserve">
+    <value>User is not Blocked</value>
+    <comment>When admin try to block user again </comment>
+  </data>
+  <data name="ZeroQuantity" xml:space="preserve">
+    <value>Quantity must be greater than zero</value>
+    <comment>When the Quantity is less than or equal zero</comment>
   </data>
 </root>
