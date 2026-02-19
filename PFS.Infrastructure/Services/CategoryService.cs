@@ -4,76 +4,103 @@ using PFS.Application.Execeptions;
 using PFS.Application.Interface;
 using PFS.Application.Resources;
 using PFS.Domain.Entites;
-using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFS.Infrastructure.Services
 {
     public class CategoryService : ICategoryService
     {
         private readonly AppDbContext _context;
+
         public CategoryService(AppDbContext context)
         {
             _context = context;
         }
+
         public async Task<CategoryResponseDto> CreateCategoryAsync(CreateCategoryDto dto)
         {
-            var exists = await _context.Categories
-                .AnyAsync(c => c.Name.ToLower() == dto.Name.ToLower());
-            if(exists)
-                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
+            var name = dto.Name.Trim();
 
-            var cate = new Category
+            var exists = await _context.Categories
+                .AnyAsync(c => c.Name.ToLower() == name.ToLower());
+
+            if (exists)
+                throw new AlreadyExisitException(FailureApiMessages.CategoryAlreadyExists);
+
+            var category = new Category
             {
                 Id = Guid.NewGuid(),
-                Name = dto.Name,
-                Description = dto.Description,
+                Name = name,
+                Description = dto.Description?.Trim(),
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _context.Categories.Add(cate);
+
+            _context.Categories.Add(category);
             await _context.SaveChangesAsync();
 
-            return MapToResponseDto(cate); 
+            return MapToResponseDto(category);
         }
 
-        public async Task DeleteCategoryAsync(Guid id)
+        public async Task<CategoryResponseDto> UpdateCategoryAsync(Guid id, UpdateCategoryDto dto)
         {
-            var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+            var category = await _context.Categories
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
-                throw new NotFoundException(FailureApiMessages.NotFound);
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
 
-            _context.Categories.Remove(category);
+            var name = dto.Name.Trim();
+
+            var duplicate = await _context.Categories
+                .AnyAsync(c => c.Name.ToLower() == name.ToLower() && c.Id != id);
+
+            if (duplicate)
+                throw new AlreadyExisitException(FailureApiMessages.CategoryAlreadyExists);
+
+            category.Name = name;
+            category.Description = dto.Description?.Trim();
+            category.IsActive = dto.IsActive;
+
             await _context.SaveChangesAsync();
+
+            return MapToResponseDto(category);
         }
 
         public async Task SoftDeleteCategoryAsync(Guid id)
         {
-            var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+            var category = await _context.Categories
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (category == null)
-                throw new NotFoundException(FailureApiMessages.NotFound);
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
 
             category.IsActive = false;
             await _context.SaveChangesAsync();
         }
-        public async Task<List<CategoryResponseDto>> GetAllCategoriesAsync(string role)
+
+        public async Task<List<CategoryResponseDto>> GetAllCategoriesForAdminAsync()
         {
-            
-            if(role == "Admin")
-            {
-                var cate = await _context.Categories
+            var categories = await _context.Categories
                 .OrderBy(c => c.Name)
                 .ToListAsync();
 
-                return cate.Select(MapToResponseDto).ToList();
-            }
+            return categories.Select(MapToResponseDto).ToList();
+        }
+
+        public async Task<CategoryResponseDto> GetCategoryByIdForAdminAsync(Guid id)
+        {
+            var category = await _context.Categories
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (category == null)
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
+
+            return MapToResponseDto(category);
+        }
+
+        public async Task<List<CategoryResponseDto>> GetAllCategoriesAsync()
+        {
             var categories = await _context.Categories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.Name)
@@ -84,46 +111,24 @@ namespace PFS.Infrastructure.Services
 
         public async Task<CategoryResponseDto> GetCategoryByIdAsync(Guid id)
         {
-            var cate = await _context.Categories
+            var category = await _context.Categories
                 .FirstOrDefaultAsync(c => c.Id == id && c.IsActive);
-            if(cate == null)
-                throw new NotFoundException(FailureApiMessages.NotFound);
 
-            return MapToResponseDto(cate);
+            if (category == null)
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
+
+            return MapToResponseDto(category);
         }
 
-        public async Task<CategoryResponseDto> UpdateCategoryAsync(Guid id, UpdateCategoryDto dto)
-        {
-            var cate = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id);
-
-            if (cate == null)
-                throw new NotFoundException(FailureApiMessages.NotFound);
-
-            var duplicate = await _context.Categories
-                .AnyAsync(c => c.Name.ToLower() == dto.Name.ToLower() && c.Id != id);
-
-            if (duplicate)
-                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
-
-            cate.Name = dto.Name;
-            cate.Description = dto.Description;
-            cate.IsActive = dto.IsActive;
-
-            await _context.SaveChangesAsync();
-
-            return MapToResponseDto(cate);
-        }
-
-        private static CategoryResponseDto MapToResponseDto(Category cate)
+        private static CategoryResponseDto MapToResponseDto(Category category)
         {
             return new CategoryResponseDto
             {
-                Id = cate.Id,
-                Name = cate.Name,
-                Description = cate.Description,
-                IsActive = cate.IsActive,
-                CreatedAt = cate.CreatedAt
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                IsActive = category.IsActive,
+                CreatedAt = category.CreatedAt
             };
         }
     }

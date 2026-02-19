@@ -61,128 +61,290 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Added Successfully.
+        ///   Looks up a localized string similar to Product added to cart successfully.
         /// </summary>
-        public static string Added {
+        public static string AddedToCart {
             get {
-                return ResourceManager.GetString("Added", resourceCulture);
+                return ResourceManager.GetString("AddedToCart", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Blocked Successfully.
+        ///   Looks up a localized string similar to Cart fetched successfully.
         /// </summary>
-        public static string Block {
+        public static string CartFetched {
             get {
-                return ResourceManager.GetString("Block", resourceCulture);
+                return ResourceManager.GetString("CartFetched", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Created Successfully.
+        ///   Looks up a localized string similar to Cart item removed successfully.
         /// </summary>
-        public static string Created {
+        public static string CartItemRemoved {
             get {
-                return ResourceManager.GetString("Created", resourceCulture);
+                return ResourceManager.GetString("CartItemRemoved", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deleted Successfully.
+        ///   Looks up a localized string similar to Cart updated successfully.
         /// </summary>
-        public static string Delete {
+        public static string CartUpdated {
             get {
-                return ResourceManager.GetString("Delete", resourceCulture);
+                return ResourceManager.GetString("CartUpdated", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fetched result Successfully.
+        ///   Looks up a localized string similar to Categories fetched successfully.
         /// </summary>
-        public static string Feched {
+        public static string CategoriesFetched {
             get {
-                return ResourceManager.GetString("Feched", resourceCulture);
+                return ResourceManager.GetString("CategoriesFetched", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fetched All Results Successfully.
+        ///   Looks up a localized string similar to Category created successfully.
         /// </summary>
-        public static string FetchAll {
+        public static string CategoryCreated {
             get {
-                return ResourceManager.GetString("FetchAll", resourceCulture);
+                return ResourceManager.GetString("CategoryCreated", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Logged Successfully.
+        ///   Looks up a localized string similar to Category deleted successfully.
         /// </summary>
-        public static string Loggin {
+        public static string CategoryDeleted {
             get {
-                return ResourceManager.GetString("Loggin", resourceCulture);
+                return ResourceManager.GetString("CategoryDeleted", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Payment Successfull.
+        ///   Looks up a localized string similar to Category Fetched Successfully.
         /// </summary>
-        public static string PamentSuccessfull {
+        public static string CategoryFetched {
             get {
-                return ResourceManager.GetString("PamentSuccessfull", resourceCulture);
+                return ResourceManager.GetString("CategoryFetched", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Order Placed Successfully.
+        ///   Looks up a localized string similar to Category updated successfully.
         /// </summary>
-        public static string PlaceOrder {
+        public static string CategoryUpdated {
             get {
-                return ResourceManager.GetString("PlaceOrder", resourceCulture);
+                return ResourceManager.GetString("CategoryUpdated", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Registration Completed Successfully.
+        ///   Looks up a localized string similar to Login successful.
         /// </summary>
-        public static string Registration {
+        public static string LoginSuccess {
             get {
-                return ResourceManager.GetString("Registration", resourceCulture);
+                return ResourceManager.GetString("LoginSuccess", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Removed successfully.
+        ///   Looks up a localized string similar to Order details fetched successfully.
         /// </summary>
-        public static string Remove {
+        public static string OrderDetails {
             get {
-                return ResourceManager.GetString("Remove", resourceCulture);
+                return ResourceManager.GetString("OrderDetails", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Access token refreshed successfully.
+        ///   Looks up a localized string similar to Order placed successfully.
         /// </summary>
-        public static string TokenRefresh {
+        public static string OrderPlaced {
             get {
-                return ResourceManager.GetString("TokenRefresh", resourceCulture);
+                return ResourceManager.GetString("OrderPlaced", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unblocked successfully.
+        ///   Looks up a localized string similar to Orders fetched successfully.
         /// </summary>
-        public static string Unbloked {
+        public static string OrdersFetched {
             get {
-                return ResourceManager.GetString("Unbloked", resourceCulture);
+                return ResourceManager.GetString("OrdersFetched", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Updated Successfully .
+        ///   Looks up a localized string similar to Password reset successfully.
         /// </summary>
-        public static string Updated {
+        public static string PasswordResetSuccess {
             get {
-                return ResourceManager.GetString("Updated", resourceCulture);
+                return ResourceManager.GetString("PasswordResetSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment order created successfully.
+        /// </summary>
+        public static string PaymentOrderCreated {
+            get {
+                return ResourceManager.GetString("PaymentOrderCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment completed successfully.
+        /// </summary>
+        public static string PaymentVerified {
+            get {
+                return ResourceManager.GetString("PaymentVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product created successfully.
+        /// </summary>
+        public static string ProductCreated {
+            get {
+                return ResourceManager.GetString("ProductCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product deleted successfully.
+        /// </summary>
+        public static string ProductDeleted {
+            get {
+                return ResourceManager.GetString("ProductDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product fetched successfully.
+        /// </summary>
+        public static string ProductFetched {
+            get {
+                return ResourceManager.GetString("ProductFetched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Products fetched successfully.
+        /// </summary>
+        public static string ProductsFetched {
+            get {
+                return ResourceManager.GetString("ProductsFetched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product updated successfully.
+        /// </summary>
+        public static string ProductUpdated {
+            get {
+                return ResourceManager.GetString("ProductUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token refreshed successfully.
+        /// </summary>
+        public static string RefreshTokenSuccess {
+            get {
+                return ResourceManager.GetString("RefreshTokenSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password reset link generated.
+        /// </summary>
+        public static string ResetLinkSent {
+            get {
+                return ResourceManager.GetString("ResetLinkSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User blocked successfully.
+        /// </summary>
+        public static string UserBlocked {
+            get {
+                return ResourceManager.GetString("UserBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User deleted successfully.
+        /// </summary>
+        public static string UserDeleted {
+            get {
+                return ResourceManager.GetString("UserDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User fetched successfully.
+        /// </summary>
+        public static string UserFetched {
+            get {
+                return ResourceManager.GetString("UserFetched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User registered successfully.
+        /// </summary>
+        public static string UserRegistered {
+            get {
+                return ResourceManager.GetString("UserRegistered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Users fetched successfully.
+        /// </summary>
+        public static string UsersFetched {
+            get {
+                return ResourceManager.GetString("UsersFetched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User UnBlocked Successfully.
+        /// </summary>
+        public static string UserUnBlocked {
+            get {
+                return ResourceManager.GetString("UserUnBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wishlist fetched successfully.
+        /// </summary>
+        public static string WishlistFetched {
+            get {
+                return ResourceManager.GetString("WishlistFetched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Item added to wishlist.
+        /// </summary>
+        public static string WishlistItemAdded {
+            get {
+                return ResourceManager.GetString("WishlistItemAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Item removed from wishlist.
+        /// </summary>
+        public static string WishlistItemRemoved {
+            get {
+                return ResourceManager.GetString("WishlistItemRemoved", resourceCulture);
             }
         }
     }

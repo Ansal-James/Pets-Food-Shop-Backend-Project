@@ -61,43 +61,106 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Item Is Already Exist.
+        ///   Looks up a localized string similar to Resource already exists.
         /// </summary>
-        public static string alreadyexists {
+        public static string AlreadyExists {
             get {
-                return ResourceManager.GetString("alreadyexists", resourceCulture);
+                return ResourceManager.GetString("AlreadyExists", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Cart is empty.
         /// </summary>
-        public static string CartEmpty {
+        public static string CartIsEmpty {
             get {
-                return ResourceManager.GetString("CartEmpty", resourceCulture);
+                return ResourceManager.GetString("CartIsEmpty", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invalid Credentials.
+        ///   Looks up a localized string similar to Cart not found.
         /// </summary>
-        public static string Invalid {
+        public static string CartNotFound {
             get {
-                return ResourceManager.GetString("Invalid", resourceCulture);
+                return ResourceManager.GetString("CartNotFound", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Oops... Its empty !.
+        ///   Looks up a localized string similar to Category already exists.
         /// </summary>
-        public static string isempty {
+        public static string CategoryAlreadyExists {
             get {
-                return ResourceManager.GetString("isempty", resourceCulture);
+                return ResourceManager.GetString("CategoryAlreadyExists", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Item is Not Found.
+        ///   Looks up a localized string similar to Category not found.
+        /// </summary>
+        public static string CategoryNotFound {
+            get {
+                return ResourceManager.GetString("CategoryNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access forbidden.
+        /// </summary>
+        public static string Forbidden {
+            get {
+                return ResourceManager.GetString("Forbidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid credentials.
+        /// </summary>
+        public static string InvalidCredentials {
+            get {
+                return ResourceManager.GetString("InvalidCredentials", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Order Status.
+        /// </summary>
+        public static string InvalidOrderStatus {
+            get {
+                return ResourceManager.GetString("InvalidOrderStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid pagination values.
+        /// </summary>
+        public static string InvalidPagination {
+            get {
+                return ResourceManager.GetString("InvalidPagination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quantity must be greater than zero.
+        /// </summary>
+        public static string InvalidQuantity {
+            get {
+                return ResourceManager.GetString("InvalidQuantity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid or expired reset token.
+        /// </summary>
+        public static string InvalidResetToken {
+            get {
+                return ResourceManager.GetString("InvalidResetToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Item not found.
         /// </summary>
         public static string ItemNotFound {
             get {
@@ -106,11 +169,29 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Result Not Found !.
+        ///   Looks up a localized string similar to Resource not found.
         /// </summary>
         public static string NotFound {
             get {
                 return ResourceManager.GetString("NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Order is Already Confirmed.
+        /// </summary>
+        public static string OrderAlreadyConfirmed {
+            get {
+                return ResourceManager.GetString("OrderAlreadyConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Order not found.
+        /// </summary>
+        public static string OrderNotFound {
+            get {
+                return ResourceManager.GetString("OrderNotFound", resourceCulture);
             }
         }
         
@@ -124,38 +205,74 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invalid refresh token.
+        ///   Looks up a localized string similar to Product already exists.
         /// </summary>
-        public static string RefreshTokenInvalid {
+        public static string ProductAlreadyExists {
             get {
-                return ResourceManager.GetString("RefreshTokenInvalid", resourceCulture);
+                return ResourceManager.GetString("ProductAlreadyExists", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are not authenticated. Please login..
+        ///   Looks up a localized string similar to Product is Not Available.
         /// </summary>
-        public static string UnAuthorized {
+        public static string ProductNotAvailable {
             get {
-                return ResourceManager.GetString("UnAuthorized", resourceCulture);
+                return ResourceManager.GetString("ProductNotAvailable", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to User is Blocked.
+        ///   Looks up a localized string similar to Product not found.
+        /// </summary>
+        public static string ProductNotFound {
+            get {
+                return ResourceManager.GetString("ProductNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product is UnAvailable.
+        /// </summary>
+        public static string ProductUnavailable {
+            get {
+                return ResourceManager.GetString("ProductUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unauthorized access.
+        /// </summary>
+        public static string Unauthorized {
+            get {
+                return ResourceManager.GetString("Unauthorized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User is Already Blocked.
+        /// </summary>
+        public static string UserAlreadyBlocked {
+            get {
+                return ResourceManager.GetString("UserAlreadyBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User already exists.
+        /// </summary>
+        public static string UserAlreadyExists {
+            get {
+                return ResourceManager.GetString("UserAlreadyExists", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User is blocked.
         /// </summary>
         public static string UserBlocked {
             get {
                 return ResourceManager.GetString("UserBlocked", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Username already exists.
-        /// </summary>
-        public static string UsernameExists {
-            get {
-                return ResourceManager.GetString("UsernameExists", resourceCulture);
             }
         }
         
@@ -169,11 +286,11 @@ namespace PFS.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Quantity must be greater than zero.
+        ///   Looks up a localized string similar to User not found.
         /// </summary>
-        public static string ZeroQuantity {
+        public static string UserNotFound {
             get {
-                return ResourceManager.GetString("ZeroQuantity", resourceCulture);
+                return ResourceManager.GetString("UserNotFound", resourceCulture);
             }
         }
     }

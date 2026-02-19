@@ -7,7 +7,6 @@ namespace PFS.Infrastructure.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
-
         public DbSet<User> Users => Set<User>();
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Product> Products => Set<Product>();
@@ -35,9 +34,6 @@ namespace PFS.Infrastructure.Data
                 .Property(oi => oi.Price)
                 .HasPrecision(18, 2);
 
-            // =========================
-            // CATEGORY
-            // =========================
             modelBuilder.Entity<Category>()
                 .HasIndex(c => c.Name)
                 .IsUnique();
@@ -48,27 +44,22 @@ namespace PFS.Infrastructure.Data
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-        
-            // User → Cart (one-to-many in DB, one active cart by logic)
             modelBuilder.Entity<Cart>()
                 .HasOne(c => c.User)
                 .WithMany()
                 .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Enforce ONE cart per user at DB level (SAFE)
             modelBuilder.Entity<Cart>()
                 .HasIndex(c => c.UserId)
                 .IsUnique();
 
-            // Cart → CartItems
             modelBuilder.Entity<CartItem>()
                 .HasOne(ci => ci.Cart)
                 .WithMany(c => c.CartItems)
                 .HasForeignKey(ci => ci.CartId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // CartItem → Product
             modelBuilder.Entity<CartItem>()
                 .HasOne(ci => ci.Product)
                 .WithMany()

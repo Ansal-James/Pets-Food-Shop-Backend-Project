@@ -1,24 +1,18 @@
 ﻿using PFS.Application.DTOs.Category;
-using PFS.Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFS.Application.Interface
 {
     public interface ICategoryService
     {
+        // Admin
         Task<CategoryResponseDto> CreateCategoryAsync(CreateCategoryDto dto);
-
         Task<CategoryResponseDto> UpdateCategoryAsync(Guid id, UpdateCategoryDto dto);
-
-        Task DeleteCategoryAsync(Guid id);
         Task SoftDeleteCategoryAsync(Guid id);
+        Task<List<CategoryResponseDto>> GetAllCategoriesForAdminAsync();
+        Task<CategoryResponseDto> GetCategoryByIdForAdminAsync(Guid id);
 
-        Task<List<CategoryResponseDto>> GetAllCategoriesAsync(string role);
-
+        // User / Guest
+        Task<List<CategoryResponseDto>> GetAllCategoriesAsync();
         Task<CategoryResponseDto> GetCategoryByIdAsync(Guid id);
     }
 }

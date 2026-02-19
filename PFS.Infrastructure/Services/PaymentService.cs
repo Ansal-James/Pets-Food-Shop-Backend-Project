@@ -1,15 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using PFS.Application.DTOs.Payment;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
-using RazorpayClient = Razorpay.Api.RazorpayClient;
-using RazorpayOrder = Razorpay.Api.Order;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace PFS.Infrastructure.Services
 {
@@ -17,21 +13,26 @@ namespace PFS.Infrastructure.Services
     {
         private readonly AppDbContext _context;
         private readonly ICartService _cartService;
+
+        private const string DemoOrderId = "DEMO_ORDER";
+        private const string DemoPaymentId = "DEMO_PAYMENT";
+
         public PaymentService(AppDbContext context, ICartService cartService)
         {
             _context = context;
             _cartService = cartService;
         }
+
         public async Task DemoPaymentSuccessAsync(Guid userId, Guid orderId)
         {
             var order = await _context.Orders
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
 
             if (order == null)
-                throw new NotFoundException("Order not found");
+                throw new NotFoundException(FailureApiMessages.OrderNotFound);
 
             if (order.Status == OrderStatus.Confirmed)
-                throw new BadRequestException("Order already confirmed");
+                throw new BadRequestException(FailureApiMessages.OrderAlreadyConfirmed);
 
             var payment = await _context.Payments
                 .FirstOrDefaultAsync(p => p.OrderId == order.Id);
@@ -42,8 +43,8 @@ namespace PFS.Infrastructure.Services
                 {
                     Id = Guid.NewGuid(),
                     OrderId = order.Id,
-                    RazorpayOrderId = "DEMO_ORDER",
-                    RazorpayPaymentId = "DEMO_PAYMENT",
+                    RazorpayOrderId = DemoOrderId,
+                    RazorpayPaymentId = DemoPaymentId,
                     Status = PaymentStatus.Success,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -53,14 +54,16 @@ namespace PFS.Infrastructure.Services
             else
             {
                 payment.Status = PaymentStatus.Success;
-                payment.RazorpayPaymentId = "DEMO_PAYMENT";
+                payment.RazorpayPaymentId = DemoPaymentId;
             }
 
+            //  CONFIRM ORDER
             order.Status = OrderStatus.Confirmed;
 
-            await _cartService.ClearCartAsync(order.UserId);
+            //  CLEAR CART ONLY AFTER PAYMENT SUCCESS
+            await _cartService.ClearCartAsync(userId);
+
             await _context.SaveChangesAsync();
         }
-
     }
 }

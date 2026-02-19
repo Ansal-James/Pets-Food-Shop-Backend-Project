@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PFS.API.Helpers;
 using PFS.Application.DTOs.Product;
 using PFS.Application.Interface;
 using PFS.Application.Resources;
@@ -20,81 +18,121 @@ namespace PFS.API.Controllers
             _productService = productService;
         }
 
+        // ================= ADMIN =================
 
-        // Create product Admin only
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto dto)
+        public async Task<IActionResult> CreateProduct(CreateProductDto dto)
         {
             var result = await _productService.CreateProductAsync(dto);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Created,result));
+
+            return StatusCode(
+                StatusCodes.Status201Created,
+                ApiResponse<ProductResponseDto>.SuccessResponse(
+                    SuccessApiMessages.ProductCreated,
+                    result,
+                    StatusCodes.Status201Created
+                )
+            );
         }
 
-        // Update product Admin only
         [Authorize(Roles = "Admin")]
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateProduct(Guid id, [FromBody] UpdateProductDto dto)
+        public async Task<IActionResult> UpdateProduct(Guid id, UpdateProductDto dto)
         {
             var result = await _productService.UpdateProductAsync(id, dto);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Updated,result));
+
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(
+                SuccessApiMessages.ProductUpdated,
+                result
+            ));
         }
 
-        // Delete product Admin only - Soft delete
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> DeleteProduct(Guid id)
         {
             await _productService.DeleteProductAsync(id);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Block));
+
+            return Ok(ApiResponse<string>.SuccessResponse(
+                SuccessApiMessages.ProductDeleted
+            ));
         }
 
-        
+        [Authorize(Roles = "Admin")]
+        [HttpGet("admin")]
+        public async Task<IActionResult> GetAllProductsForAdmin()
+        {
+            var result = await _productService.GetAllProductsForAdminAsync();
 
-        // Get all products
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(
+                SuccessApiMessages.ProductsFetched,
+                result
+            ));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("admin/{id:guid}")]
+        public async Task<IActionResult> GetProductByIdForAdmin(Guid id)
+        {
+            var result = await _productService.GetProductByIdForAdminAsync(id);
+
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(
+                SuccessApiMessages.ProductFetched,
+                result
+            ));
+        }
+
+        // ================= USER / GUEST =================
+
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
-            var role = User.Identity?.IsAuthenticated == true ? ClaimsHelper.GetUserRole(User) : "Guest";
-            var result = await _productService.GetAllProductsAsync(role);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll,result));
+            var result = await _productService.GetAllProductsAsync();
+
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(
+                SuccessApiMessages.ProductsFetched,
+                result
+            ));
         }
 
-        // Get product by id
         [AllowAnonymous]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetProductById(Guid id)
         {
             var result = await _productService.GetProductByIdAsync(id);
-            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(SuccessApiMessages.Feched, result));
+
+            return Ok(ApiResponse<ProductResponseDto>.SuccessResponse(
+                SuccessApiMessages.ProductFetched,
+                result
+            ));
         }
 
-        // Get products by category
         [AllowAnonymous]
         [HttpGet("category/{categoryId:guid}")]
         public async Task<IActionResult> GetProductsByCategory(Guid categoryId)
         {
             var result = await _productService.GetProductsByCategoryAsync(categoryId);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
+
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(
+                SuccessApiMessages.ProductsFetched,
+                result
+            ));
         }
 
-        // Search products
         [AllowAnonymous]
         [HttpGet("search")]
         public async Task<IActionResult> SearchProducts([FromQuery] string query)
         {
             var result = await _productService.SearchProductsAsync(query);
 
-            var message = result.Any()
-                ? SuccessApiMessages.Feched
-                : FailureApiMessages.NotFound;
-
-            return Ok(ApiResponse<List<ProductResponseDto>>
-                .SuccessResponse(message, result));
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(
+                SuccessApiMessages.ProductsFetched,
+                result
+            ));
         }
 
-
-        // Get paginated products
         [AllowAnonymous]
         [HttpGet("paginated")]
         public async Task<IActionResult> GetPaginatedProducts(
@@ -102,7 +140,11 @@ namespace PFS.API.Controllers
             [FromQuery] int pageSize)
         {
             var result = await _productService.GetPaginatedProductsAsync(pageNo, pageSize);
-            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll, result));
+
+            return Ok(ApiResponse<List<ProductResponseDto>>.SuccessResponse(
+                SuccessApiMessages.ProductsFetched,
+                result
+            ));
         }
     }
 }

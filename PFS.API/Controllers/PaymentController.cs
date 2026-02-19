@@ -1,13 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Org.BouncyCastle.Asn1.Cmp;
 using PFS.API.Helpers;
-using PFS.Application.DTOs.Payment;
 using PFS.Application.Interface;
 using PFS.Application.Resources;
 using PFS.Application.Responses;
-using System.Security.Claims;
 
 namespace PFS.API.Controllers
 {
@@ -23,6 +20,7 @@ namespace PFS.API.Controllers
             _paymentService = paymentService;
         }
 
+        // DEMO PAYMENT SUCCESS (No real gateway)
         [HttpPost("demo-success/{orderId:guid}")]
         public async Task<IActionResult> DemoPayment(Guid orderId)
         {
@@ -30,7 +28,14 @@ namespace PFS.API.Controllers
 
             await _paymentService.DemoPaymentSuccessAsync(userId, orderId);
 
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.PamentSuccessfull));
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<string>.SuccessResponse(
+                    SuccessApiMessages.PaymentOrderCreated,
+                    null,
+                    StatusCodes.Status200OK
+                )
+            );
         }
     }
 }

@@ -15,38 +15,80 @@ namespace PFS.API.Controllers
     public class CartController : ControllerBase
     {
         private readonly ICartService _cartService;
+
         public CartController(ICartService cartService)
         {
             _cartService = cartService;
         }
+
+        // POST: api/cart
         [HttpPost]
         public async Task<IActionResult> AddToCart([FromBody] AddToCartDto dto)
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.AddToCartAsync(userId, dto);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Added));
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<string>.SuccessResponse(
+                    SuccessApiMessages.AddedToCart,
+                    null,
+                    StatusCodes.Status200OK
+                )
+            );
         }
+
+        // PUT: api/cart/{cartItemId}
         [HttpPut("{cartItemId:guid}")]
-        public async Task<IActionResult> UpdateCartItem(Guid cartItemId, [FromBody] UpdateCartItemDto dto)
+        public async Task<IActionResult> UpdateCartItem(
+            Guid cartItemId,
+            [FromBody] UpdateCartItemDto dto)
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.UpdateCartItemAsync(userId, cartItemId, dto);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Updated));
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<string>.SuccessResponse(
+                    SuccessApiMessages.CartUpdated,
+                    null,
+                    StatusCodes.Status200OK
+                )
+            );
         }
+
+        // DELETE: api/cart/{cartItemId}
         [HttpDelete("{cartItemId:guid}")]
         public async Task<IActionResult> RemoveCartItem(Guid cartItemId)
         {
             var userId = ClaimsHelper.GetUserId(User);
             await _cartService.RemoveCartItemAsync(userId, cartItemId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Remove));
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<string>.SuccessResponse(
+                    SuccessApiMessages.CartItemRemoved,
+                    null,
+                    StatusCodes.Status200OK
+                )
+            );
         }
+
+        // GET: api/cart
         [HttpGet]
         public async Task<IActionResult> GetCart()
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _cartService.GetCartAsync(userId);
-            return Ok(ApiResponse<CartResponseDto>.SuccessResponse(SuccessApiMessages.Feched,result));
-        }
 
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<CartResponseDto>.SuccessResponse(
+                    SuccessApiMessages.CartFetched,
+                    result,
+                    StatusCodes.Status200OK
+                )
+            );
+        }
     }
 }

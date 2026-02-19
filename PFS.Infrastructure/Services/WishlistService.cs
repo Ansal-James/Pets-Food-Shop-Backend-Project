@@ -5,32 +5,34 @@ using PFS.Application.Interface;
 using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Infrastructure.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFS.Infrastructure.Services
 {
     public class WishlistService : IWishlistService
     {
         private readonly AppDbContext _context;
+
         public WishlistService(AppDbContext context)
         {
             _context = context;
         }
 
-        public async Task AddToWishlistAsync(Guid userId, Guid productId)
+        public async Task<bool> ToggleWishlistAsync(Guid userId, Guid productId)
         {
+            // 1. Check product + category availability
             var product = await _context.Products
-                .FirstOrDefaultAsync(p => p.Id == productId && p.IsActive);
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p =>
+                    p.Id == productId &&
+                    p.IsActive &&
+                    p.Category.IsActive);
 
             if (product == null)
-                throw new NotFoundException(FailureApiMessages.NotFound);
+                throw new NotFoundException(FailureApiMessages.ProductUnavailable);
 
-            // Get or create wishlist (NO Include)
+            // 2. Get or create wishlist
             var wishlist = await _context.Wishlists
+                .Include(w => w.WishlistItems)
                 .FirstOrDefaultAsync(w => w.UserId == userId);
 
             if (wishlist == null)
@@ -43,26 +45,29 @@ namespace PFS.Infrastructure.Services
                 };
 
                 _context.Wishlists.Add(wishlist);
-                await _context.SaveChangesAsync(); // ensure WishlistId
+                await _context.SaveChangesAsync();
             }
 
-            //  ALWAYS query WishlistItems directly
-            var alreadyAdded = await _context.WishlistItems
-                .AnyAsync(wi =>
-                    wi.WishlistId == wishlist.Id &&
-                    wi.ProductId == productId);
+            // 3. Check existing item (in-memory, no extra query)
+            var wishlistItem = wishlist.WishlistItems
+                .FirstOrDefault(wi => wi.ProductId == productId);
 
-            if (alreadyAdded)
-                throw new AlreadyExisitException(FailureApiMessages.alreadyexists);
+            // 4. TOGGLE
+            if (wishlistItem != null)
+            {
+                _context.WishlistItems.Remove(wishlistItem);
+                await _context.SaveChangesAsync();
+                return false; // removed
+            }
 
-            _context.WishlistItems.Add(new WishlistItem
+            wishlist.WishlistItems.Add(new WishlistItem
             {
                 Id = Guid.NewGuid(),
-                WishlistId = wishlist.Id,
                 ProductId = productId
             });
 
             await _context.SaveChangesAsync();
+            return true; // added
         }
 
 
@@ -85,27 +90,8 @@ namespace PFS.Infrastructure.Services
                     ProductName = wi.Product.Name,
                     ProductImageUrl = wi.Product.ImageUrl,
                     Price = wi.Product.Price
-                }).ToList();
+                })
+                .ToList();
         }
-
-        public async Task RemoveFromWishlistAsync(Guid userId, Guid productId)
-        {
-            var wishlistItem = await _context.WishlistItems
-                .FirstOrDefaultAsync(wi =>
-                    wi.ProductId == productId &&
-                    _context.Wishlists.Any(w =>
-                        w.Id == wi.WishlistId &&
-                        w.UserId == userId));
-
-            if (wishlistItem == null)
-                throw new NotFoundException(FailureApiMessages.isempty);
-
-            _context.WishlistItems.Remove(wishlistItem);
-            await _context.SaveChangesAsync();
-
-            //  Important for delete → add scenarios
-            _context.ChangeTracker.Clear();
-        }
-
     }
 }

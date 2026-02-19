@@ -1,12 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PFS.API.Helpers;
+using PFS.Application.DTOs.Wishlist;
 using PFS.Application.Interface;
-using System.Security.Claims;
 using PFS.Application.Resources;
 using PFS.Application.Responses;
-using PFS.Application.DTOs.Wishlist;
 
 namespace PFS.API.Controllers
 {
@@ -22,28 +20,43 @@ namespace PFS.API.Controllers
             _wishlistService = wishlistService;
         }
 
+        // TOGGLE WISHLIST (ADD / REMOVE)
         [HttpPost("{productId:guid}")]
-        public async Task<IActionResult> AddToWishlist(Guid productId)
+        public async Task<IActionResult> ToggleWishlist(Guid productId)
         {
             var userId = ClaimsHelper.GetUserId(User);
-            await _wishlistService.AddToWishlistAsync(userId, productId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Added));
+
+            var added = await _wishlistService.ToggleWishlistAsync(userId, productId);
+
+            var message = added
+                ? SuccessApiMessages.WishlistItemAdded
+                : SuccessApiMessages.WishlistItemRemoved;
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<string>.SuccessResponse(
+                    message,
+                    null,
+                    StatusCodes.Status200OK
+                )
+            );
         }
 
+        // VIEW WISHLIST
         [HttpGet]
         public async Task<IActionResult> GetWishlist()
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _wishlistService.GetWishlistAsync(userId);
-            return Ok(ApiResponse<List<WishlistItemResponseDto>>.SuccessResponse(SuccessApiMessages.FetchAll,result));
-        }
 
-        [HttpDelete("{productId:guid}")]
-        public async Task<IActionResult> RemoveFromWishlist(Guid productId)
-        {
-            var userId = ClaimsHelper.GetUserId(User);
-            await _wishlistService.RemoveFromWishlistAsync(userId, productId);
-            return Ok(ApiResponse<string>.SuccessResponse(SuccessApiMessages.Remove));
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<List<WishlistItemResponseDto>>.SuccessResponse(
+                    SuccessApiMessages.WishlistFetched,
+                    result,
+                    StatusCodes.Status200OK
+                )
+            );
         }
     }
 }
