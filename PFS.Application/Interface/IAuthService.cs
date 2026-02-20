@@ -12,6 +12,9 @@ namespace PFS.Application.Interface
         Task RegisterAsync(SignUpDto dto);
         Task<LoginResponseDto> LoginAsync(LoginDto dto);
         //Task<LoginResponseDto> AdminLoginAsync(LoginDto dto);
+
+        Task ForgotPasswordAsync(ForgotPasswordDto dto);
+        Task ResetPasswordAsync(ResetPasswordDto dto);
         Task<LoginResponseDto> RefreshTokenAsync(RefreshTokenDto dto);
     }
 }

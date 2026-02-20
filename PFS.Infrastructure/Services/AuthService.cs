@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using PFS.Application.DTOs.Auth;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
@@ -29,20 +30,21 @@ namespace PFS.Infrastructure.Services
 
         public async Task RegisterAsync(SignUpDto dto)
         {
-            var val = validation(dto);
-            var exisiting = await _context.Users.FirstOrDefaultAsync(s => s.Username == val.Username);
-            if (exisiting != null)
-                throw new AlreadyExisitException("This UserName is Already Exist!");
+            var normalized = NormalizeSignUpDto(dto);
 
-            
+            var existing = await _context.Users
+                .FirstOrDefaultAsync(u => u.Username == normalized.Username);
+
+            if (existing != null)
+                throw new AlreadyExisitException(FailureApiMessages.UserAlreadyExists);
 
             var user = new User
             {
                 Id = Guid.NewGuid(),
-                Username = val.Username,
-                Email = val.Email,
-                PhoneNo = val.PhoneNo,
-                PasswordHash = HashPassword(val.Password),
+                Username = normalized.Username,
+                Email = normalized.Email,
+                PhoneNo = normalized.PhoneNo,
+                PasswordHash = HashPassword(normalized.Password),
                 Role = UserRole.User
             };
 
@@ -53,13 +55,13 @@ namespace PFS.Infrastructure.Services
         public async Task<LoginResponseDto> LoginAsync(LoginDto dto)
         {
             var user = await _context.Users
-                .FirstOrDefaultAsync(x => x.Username == dto.Username);
+                .FirstOrDefaultAsync(u => u.Username == dto.Username);
 
             if (user == null || !VerifyPassword(dto.Password, user.PasswordHash))
-                throw new NotFoundException("Invalid Credentials");
+                throw new UnAuthorizedException(FailureApiMessages.InvalidCredentials);
 
             if (user.IsBlocked)
-                throw new UnAuthorizedException("User is Blocked");
+                throw new UnAuthorizedException(FailureApiMessages.UserBlocked);
 
             var refreshToken = _tokenService.CreateRefreshToken();
 
@@ -76,19 +78,24 @@ namespace PFS.Infrastructure.Services
                 RefreshToken = refreshToken
             };
         }
+
         public async Task<LoginResponseDto> RefreshTokenAsync(RefreshTokenDto dto)
         {
             var principal = GetPrincipalFromExpiredToken(dto.Token);
-
             var username = principal.Identity!.Name;
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Username == username);
+
+            if (user == null)
+                throw new UnAuthorizedException(FailureApiMessages.InvalidCredentials);
 
             if (user.IsBlocked)
-                throw new UnAuthorizedException("Sorry! User is Blocked");
+                throw new UnAuthorizedException(FailureApiMessages.UserBlocked);
 
-            if (user == null || user.RefreshToken != dto.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
-                throw new UnAuthorizedException("Invalid refresh token");
+            if (user.RefreshToken != dto.RefreshToken ||
+                user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+                throw new UnAuthorizedException(FailureApiMessages.InvalidCredentials);
 
             var newAccessToken = _tokenService.CreateToken(user);
             var newRefreshToken = _tokenService.CreateRefreshToken();
@@ -107,10 +114,50 @@ namespace PFS.Infrastructure.Services
             };
         }
 
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            var email = dto.Email.Trim().ToLower();
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user == null)
+                throw new NotFoundException(FailureApiMessages.UserNotFound);
+
+            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+            user.PasswordResetToken = token;
+            user.PasswordResetTokenExpiry = DateTime.UtcNow.AddMinutes(15);
+
+            await _context.SaveChangesAsync();
+
+            //  For now return token in API (TEST MODE)
+            // In real app → send via email
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u =>
+                u.PasswordResetToken == dto.Token &&
+                u.PasswordResetTokenExpiry > DateTime.UtcNow);
+
+            if (user == null)
+                throw new BadRequestException(FailureApiMessages.InvalidResetToken);
+
+            user.PasswordHash = HashPassword(dto.NewPassword);
+
+            // 🔐 Invalidate token
+            user.PasswordResetToken = null;
+            user.PasswordResetTokenExpiry = null;
+
+            await _context.SaveChangesAsync();
+        }
+
+
         private ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
         {
             var key = _config["Jwt:Key"]
-                ?? throw new Exception("JWT Key not found in configuration");
+                ?? throw new Exception("JWT key not configured");
 
             var tokenValidationParameters = new TokenValidationParameters
             {
@@ -123,12 +170,14 @@ namespace PFS.Infrastructure.Services
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken securityToken);
+            var principal = tokenHandler.ValidateToken(
+                token, tokenValidationParameters, out SecurityToken securityToken);
 
-            if (securityToken is not JwtSecurityToken jwtSecurityToken ||
-                !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
+            if (securityToken is not JwtSecurityToken jwt ||
+                !jwt.Header.Alg.Equals(SecurityAlgorithms.HmacSha256,
+                    StringComparison.InvariantCultureIgnoreCase))
             {
-                throw new SecurityTokenException("Invalid token");
+                throw new SecurityTokenException(FailureApiMessages.InvalidCredentials);
             }
 
             return principal;
@@ -136,12 +185,18 @@ namespace PFS.Infrastructure.Services
 
         private string HashPassword(string password)
         {
+            // NOTE: For learning only. Use BCrypt/Identity in production.
             using var sha = SHA256.Create();
-            var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(bytes);
+            return Convert.ToBase64String(
+                sha.ComputeHash(Encoding.UTF8.GetBytes(password)));
         }
 
-        private SignUpDto validation(SignUpDto dto)
+        private bool VerifyPassword(string password, string hash)
+        {
+            return HashPassword(password) == hash;
+        }
+
+        private SignUpDto NormalizeSignUpDto(SignUpDto dto)
         {
             return new SignUpDto
             {
@@ -150,11 +205,6 @@ namespace PFS.Infrastructure.Services
                 Email = dto.Email?.Trim().ToLower() ?? string.Empty,
                 PhoneNo = dto.PhoneNo?.Trim() ?? string.Empty
             };
-        }
-
-        private bool VerifyPassword(string password, string hash)
-        {
-            return HashPassword(password) == hash;
         }
     }
 }
