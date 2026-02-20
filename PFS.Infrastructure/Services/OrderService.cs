@@ -2,14 +2,10 @@
 using PFS.Application.DTOs.Order;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFS.Infrastructure.Services
 {
@@ -17,20 +13,22 @@ namespace PFS.Infrastructure.Services
     {
         private readonly AppDbContext _context;
         private readonly ICartService _cartService;
+
         public OrderService(AppDbContext context, ICartService cartService)
         {
             _context = context;
             _cartService = cartService;
         }
+
         public async Task<OrderResponseDto> CreateOrderAsync(Guid userId, CreateOrderDto dto)
         {
             var cart = await _context.Carts
                 .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.Product)
+                .ThenInclude(ci => ci.Product)
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart == null || !cart.CartItems.Any())
-                throw new BadRequestException("Cart is empty");
+                throw new BadRequestException(FailureApiMessages.CartIsEmpty);
 
             var order = new Order
             {
@@ -40,39 +38,35 @@ namespace PFS.Infrastructure.Services
                 CreatedAt = DateTime.UtcNow
             };
 
-            decimal totalAmount = 0;
-
             foreach (var cartItem in cart.CartItems)
             {
                 if (!cartItem.Product.IsActive)
-                    throw new BadRequestException("One or more products are not available");
+                    throw new BadRequestException(FailureApiMessages.ProductNotAvailable);
 
-                var orderItem = new OrderItem
+                order.OrderItems.Add(new OrderItem
                 {
                     Id = Guid.NewGuid(),
+                    OrderId = order.Id,
                     ProductId = cartItem.Product.Id,
                     ProductName = cartItem.Product.Name,
                     Price = cartItem.Product.Price,
                     Quantity = cartItem.Quantity
-                };
-
-                totalAmount += orderItem.Price * orderItem.Quantity;
-                order.OrderItems.Add(orderItem);
+                });
             }
 
-            order.TotalAmount = totalAmount;
-
-            // Dummy payment 
-            order.Status = OrderStatus.Confirmed;
+            order.TotalAmount = order.OrderItems.Sum(i => i.Price * i.Quantity);
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
 
-            // Clear cart after order
-            await _cartService.ClearCartAsync(userId);
+            //  DO NOT clear cart here
+            // await _cartService.ClearCartAsync(userId);
 
-            return MapToResponseDto(order);
+            return await MapToResponseDtoAsync(order);
         }
+
+
+
         public async Task<List<OrderResponseDto>> GetUserOrdersAsync(Guid userId)
         {
             var orders = await _context.Orders
@@ -81,8 +75,16 @@ namespace PFS.Infrastructure.Services
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            return orders.Select(MapToResponseDto).ToList();
+            var response = new List<OrderResponseDto>();
+
+            foreach (var order in orders)
+            {
+                response.Add(await MapToResponseDtoAsync(order));
+            }
+
+            return response;
         }
+
         public async Task<OrderResponseDto> GetUserOrderByIdAsync(Guid userId, Guid orderId)
         {
             var order = await _context.Orders
@@ -90,10 +92,12 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
 
             if (order == null)
-                throw new NotFoundException("Order not found");
+                throw new NotFoundException(FailureApiMessages.OrderNotFound);
 
-            return MapToResponseDto(order);
+            return await MapToResponseDtoAsync(order);
         }
+
+
         public async Task<List<OrderResponseDto>> GetAllOrdersAsync()
         {
             var orders = await _context.Orders
@@ -101,28 +105,46 @@ namespace PFS.Infrastructure.Services
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            return orders.Select(MapToResponseDto).ToList();
+            var response = new List<OrderResponseDto>();
+
+            foreach (var order in orders)
+            {
+                response.Add(await MapToResponseDtoAsync(order));
+            }
+
+            return response;
         }
+
         public async Task UpdateOrderStatusAsync(Guid orderId, string status)
         {
-            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == orderId);
 
             if (order == null)
-                throw new NotFoundException("Order not found");
+                throw new NotFoundException(FailureApiMessages.OrderNotFound);
 
             if (!Enum.TryParse<OrderStatus>(status, true, out var orderStatus))
-                throw new BadRequestException("Invalid order status");
+                throw new BadRequestException(FailureApiMessages.InvalidOrderStatus);
 
             order.Status = orderStatus;
             await _context.SaveChangesAsync();
         }
 
-        private static OrderResponseDto MapToResponseDto(Order order)
+
+        private async Task<OrderResponseDto> MapToResponseDtoAsync(Order order)
         {
+            var payment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.OrderId == order.Id);
+
+            var paymentStatus = payment == null
+                ? PaymentStatus.Pending.ToString()
+                : payment.Status.ToString();
+
             return new OrderResponseDto
             {
                 OrderId = order.Id,
-                Status = order.Status.ToString(),
+                OrderStatus = order.Status.ToString(),
+                PaymentStatus = paymentStatus,
                 TotalAmount = order.TotalAmount,
                 CreatedAt = order.CreatedAt,
                 Items = order.OrderItems.Select(oi => new OrderItemResponseDto

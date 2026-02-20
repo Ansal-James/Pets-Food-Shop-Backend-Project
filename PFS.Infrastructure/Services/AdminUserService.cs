@@ -2,6 +2,7 @@
 using PFS.Application.DTOs.User;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Enums;
 using PFS.Infrastructure.Data;
 
@@ -36,7 +37,7 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(u => u.Id == userId && u.Role == UserRole.User);
 
             if (user == null)
-                throw new NotFoundException("User not found");
+                throw new NotFoundException(FailureApiMessages.UserNotFound);
 
             return new AdminUserDetailsDto
             {
@@ -51,6 +52,10 @@ namespace PFS.Infrastructure.Services
         public async Task BlockUserAsync(Guid userId)
         {
             var user = await GetUserEntity(userId);
+
+            if (user.IsBlocked)
+                throw new BadRequestException(FailureApiMessages.UserAlreadyBlocked);
+
             user.IsBlocked = true;
             await _context.SaveChangesAsync();
         }
@@ -58,6 +63,10 @@ namespace PFS.Infrastructure.Services
         public async Task UnblockUserAsync(Guid userId)
         {
             var user = await GetUserEntity(userId);
+
+            if (!user.IsBlocked)
+                throw new BadRequestException(FailureApiMessages.UserNotBlocked);
+
             user.IsBlocked = false;
             await _context.SaveChangesAsync();
         }
@@ -68,7 +77,7 @@ namespace PFS.Infrastructure.Services
                 .FirstOrDefaultAsync(u => u.Id == userId && u.Role == UserRole.User);
 
             if (user == null)
-                throw new NotFoundException("User not found");
+                throw new NotFoundException(FailureApiMessages.UserNotFound);
 
             return user;
         }

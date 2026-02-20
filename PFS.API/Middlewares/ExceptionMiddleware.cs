@@ -30,19 +30,28 @@ namespace PFS.API.Middlewares
 
                 var statusCode = ex switch
                 {
-                    NotFoundException => HttpStatusCode.NotFound,
-                    AlreadyExisitException => HttpStatusCode.BadRequest,
-                    UnAuthorizedException => HttpStatusCode.Unauthorized,
-                    BadRequestException => HttpStatusCode.BadRequest,
-                    _ => HttpStatusCode.InternalServerError
+                    BadRequestException => HttpStatusCode.BadRequest,      // 400
+                    NotFoundException => HttpStatusCode.NotFound,          // 404
+                    UnAuthorizedException => HttpStatusCode.Unauthorized,  // 401
+                    ForbiddenException => HttpStatusCode.Forbidden,        // 403
+                    _ => HttpStatusCode.InternalServerError                // 500
                 };
 
                 context.Response.StatusCode = (int)statusCode;
 
-                var response = ApiResponse<string>.FailureResponse(ex.Message);
+                // Hide internal error details for 500
+                var message = statusCode == HttpStatusCode.InternalServerError
+                    ? "Something went wrong. Please try again later."
+                    : ex.Message;
 
+                var response = ApiResponse<string>.FailureResponse(
+                    message,
+                    context.Response.StatusCode
+                );
 
-                await context.Response.WriteAsync(JsonSerializer.Serialize(response));
+                await context.Response.WriteAsync(
+                    JsonSerializer.Serialize(response)
+                );
             }
         }
     }

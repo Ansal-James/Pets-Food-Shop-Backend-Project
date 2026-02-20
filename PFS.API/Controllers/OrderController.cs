@@ -21,50 +21,72 @@ namespace PFS.API.Controllers
             _orderService = orderService;
         }
 
+        // CREATE ORDER
         [HttpPost]
         public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto)
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.CreateOrderAsync(userId, dto);
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.PlaceOrder));
+
+            return StatusCode(
+                StatusCodes.Status201Created,
+                ApiResponse<OrderResponseDto>.SuccessResponse(
+                    SuccessApiMessages.OrderPlaced,
+                    result,
+                    StatusCodes.Status201Created
+                )
+            );
         }
 
-        // Get all orders of logged-in user
+        // GET USER ORDERS
         [HttpGet]
         public async Task<IActionResult> GetUserOrders()
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.GetUserOrdersAsync(userId);
-            return Ok(ApiResponse<List<OrderResponseDto>>.SuccessResponse(SuccessApiMessages.OrderDetails, result));
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<List<OrderResponseDto>>.SuccessResponse(
+                    SuccessApiMessages.OrdersFetched,
+                    result,
+                    StatusCodes.Status200OK
+                )
+            );
         }
 
-        // Get single order of logged-in user
+        // GET USER ORDER BY ID
         [HttpGet("{orderId:guid}")]
         public async Task<IActionResult> GetUserOrderById(Guid orderId)
         {
             var userId = ClaimsHelper.GetUserId(User);
             var result = await _orderService.GetUserOrderByIdAsync(userId, orderId);
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.OrderDetails, result));
+
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<OrderResponseDto>.SuccessResponse(
+                    SuccessApiMessages.OrderDetails,
+                    result,
+                    StatusCodes.Status200OK
+                )
+            );
         }
 
-        // Get all orders (Admin)
+        // ADMIN: GET ALL ORDERS
         [Authorize(Roles = "Admin")]
         [HttpGet("admin/all")]
         public async Task<IActionResult> GetAllOrders()
         {
             var result = await _orderService.GetAllOrdersAsync();
-            return Ok(ApiResponse<OrderResponseDto>.SuccessResponse(SuccessApiMessages.FetchUserOrders));
-        }
 
-        // Update order status (Admin)
-        //[Authorize(Roles = "Admin")]
-        //[HttpPut("admin/{orderId:guid}/status")]
-        //public async Task<IActionResult> UpdateOrderStatus(
-        //    Guid orderId,
-        //    [FromQuery] string status)
-        //{
-        //    await _orderService.UpdateOrderStatusAsync(orderId, status);
-        //    return Ok(new { message = "Order status updated successfully" });
-        //}
+            return StatusCode(
+                StatusCodes.Status200OK,
+                ApiResponse<List<OrderResponseDto>>.SuccessResponse(
+                    SuccessApiMessages.OrdersFetched,
+                    result,
+                    StatusCodes.Status200OK
+                )
+            );
+        }
     }
 }

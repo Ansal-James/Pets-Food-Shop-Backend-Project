@@ -1,33 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace PFS.Application.Responses
 {
     public class ApiResponse<T>
     {
-        public bool Success { get; set; }
+        public bool IsSuccess { get; set; }
+        public int StatusCode { get; set; }
         public string Message { get; set; } = string.Empty;
         public T? Data { get; set; }
 
-        public static ApiResponse<T> SuccessResponse(string message, T? data = default)
+        // SUCCESS
+        public static ApiResponse<T> SuccessResponse(
+            string message,
+            T? data = default,
+            int statusCode = 200)
         {
             return new ApiResponse<T>
             {
-                Success = true,
+                IsSuccess = true,
+                StatusCode = statusCode,
                 Message = message,
                 Data = data
             };
         }
-        public static ApiResponse<T> FailureResponse(string message)
+
+        // FAILURE
+        public static ApiResponse<T> FailureResponse(
+            string message,
+            int statusCode,
+            T? data = default)
         {
             return new ApiResponse<T>
             {
-                Success = false,
+                IsSuccess = false,
+                StatusCode = statusCode,
                 Message = message,
-                Data = default
+                Data = data
             };
         }
     }

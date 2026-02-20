@@ -2,46 +2,40 @@
 using PFS.Application.DTOs.Product;
 using PFS.Application.Execeptions;
 using PFS.Application.Interface;
+using PFS.Application.Resources;
 using PFS.Domain.Entites;
 using PFS.Infrastructure.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFS.Infrastructure.Services
 {
     public class ProductService : IProductService
     {
         private readonly AppDbContext _context;
+
         public ProductService(AppDbContext context)
         {
             _context = context;
         }
 
-        //create prdoduct
         public async Task<ProductResponseDto> CreateProductAsync(CreateProductDto dto)
         {
-            // Check category exists
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == dto.CategoryId && c.IsActive);
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Id == dto.CategoryId && c.IsActive);
 
-            if (category == null)
-                throw new NotFoundException("Category not found");
+            if (!categoryExists)
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
 
-            // Check duplicate product name
             var exists = await _context.Products
                 .AnyAsync(p => p.Name.ToLower() == dto.Name.ToLower());
 
             if (exists)
-                throw new AlreadyExisitException("Product already exists");
+                throw new AlreadyExisitException(FailureApiMessages.ProductAlreadyExists);
 
             var product = new Product
             {
                 Id = Guid.NewGuid(),
-                Name = dto.Name,
-                Description = dto.Description,
+                Name = dto.Name.Trim(),
+                Description = dto.Description?.Trim(),
                 Price = dto.Price,
                 StockQuantity = dto.StockQuantity,
                 ImageUrl = dto.ImageUrl,
@@ -60,29 +54,30 @@ namespace PFS.Infrastructure.Services
             return MapToResponseDto(product);
         }
 
-        //update product
         public async Task<ProductResponseDto> UpdateProductAsync(Guid id, UpdateProductDto dto)
         {
             var product = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (product == null)
-                throw new NotFoundException("Product not found");
+                throw new NotFoundException(FailureApiMessages.ProductNotFound);
 
             var categoryExists = await _context.Categories
                 .AnyAsync(c => c.Id == dto.CategoryId && c.IsActive);
 
             if (!categoryExists)
-                throw new NotFoundException("Category not found");
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
 
             var duplicate = await _context.Products
-                .AnyAsync(p => p.Name.ToLower() == dto.Name.ToLower() && p.Id != id);
+                .AnyAsync(p =>
+                    p.Name.ToLower() == dto.Name.ToLower() &&
+                    p.Id != id);
 
             if (duplicate)
-                throw new AlreadyExisitException("Another product with same name already exists");
+                throw new AlreadyExisitException(FailureApiMessages.ProductAlreadyExists);
 
-            product.Name = dto.Name;
-            product.Description = dto.Description;
+            product.Name = dto.Name.Trim();
+            product.Description = dto.Description?.Trim();
             product.Price = dto.Price;
             product.StockQuantity = dto.StockQuantity;
             product.ImageUrl = dto.ImageUrl;
@@ -98,23 +93,46 @@ namespace PFS.Infrastructure.Services
             return MapToResponseDto(product);
         }
 
-
         public async Task DeleteProductAsync(Guid id)
         {
             var product = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (product == null)
-                throw new NotFoundException("Product not found");
+                throw new NotFoundException(FailureApiMessages.ProductNotFound);
 
             product.IsActive = false;
             await _context.SaveChangesAsync();
         }
 
+        public async Task<List<ProductResponseDto>> GetAllProductsForAdminAsync()
+        {
+            var products = await _context.Products
+                .Include(p => p.Category)
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+
+            return products.Select(MapToResponseDto).ToList();
+        }
+
+        public async Task<ProductResponseDto> GetProductByIdForAdminAsync(Guid id)
+        {
+            var product = await _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null)
+                throw new NotFoundException(FailureApiMessages.ProductNotFound);
+
+            return MapToResponseDto(product);
+        }
+
+        // ================= USER / GUEST =================
 
         public async Task<List<ProductResponseDto>> GetAllProductsAsync()
         {
             var products = await _context.Products
+                .AsNoTracking()
                 .Include(p => p.Category)
                 .Where(p => p.IsActive && p.Category.IsActive)
                 .OrderByDescending(p => p.CreatedAt)
@@ -122,51 +140,74 @@ namespace PFS.Infrastructure.Services
 
             return products.Select(MapToResponseDto).ToList();
         }
+
         public async Task<ProductResponseDto> GetProductByIdAsync(Guid id)
         {
             var product = await _context.Products
                 .AsNoTracking()
                 .Include(p => p.Category)
-                .FirstOrDefaultAsync(p => p.Id == id && p.IsActive && p.Category.IsActive);
+                .FirstOrDefaultAsync(p =>
+                    p.Id == id &&
+                    p.IsActive &&
+                    p.Category.IsActive);
+
             if (product == null)
-                throw new NotFoundException("Product not found");
+                throw new NotFoundException(FailureApiMessages.ProductNotFound);
 
             return MapToResponseDto(product);
         }
+
         public async Task<List<ProductResponseDto>> GetProductsByCategoryAsync(Guid categoryId)
         {
             var categoryExists = await _context.Categories
                 .AnyAsync(c => c.Id == categoryId && c.IsActive);
 
             if (!categoryExists)
-                throw new NotFoundException("Category not found or InActive !");
+                throw new NotFoundException(FailureApiMessages.CategoryNotFound);
 
             var products = await _context.Products
                 .AsNoTracking()
-                .Include(p => p.Category) 
-                .Where(p => p.CategoryId == categoryId && p.IsActive && p.Category.IsActive)
+                .Include(p => p.Category)
+                .Where(p =>
+                    p.CategoryId == categoryId &&
+                    p.IsActive &&
+                    p.Category.IsActive)
+                .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
 
             return products.Select(MapToResponseDto).ToList();
         }
+
         public async Task<List<ProductResponseDto>> SearchProductsAsync(string searchTerm)
         {
+            if (string.IsNullOrWhiteSpace(searchTerm))
+                return new List<ProductResponseDto>();
+
+            searchTerm = searchTerm.Trim();
+
             var products = await _context.Products
+                .AsNoTracking()
                 .Include(p => p.Category)
-                .Where(p => p.IsActive && p.Category.IsActive && p.Name.ToLower()
-                .Contains(searchTerm.ToLower()))
+                .Where(p =>
+                    p.IsActive &&
+                    p.Category.IsActive &&
+                    EF.Functions.Like(p.Name, $"%{searchTerm}%"))
+                .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
 
             return products.Select(MapToResponseDto).ToList();
         }
+
         public async Task<List<ProductResponseDto>> GetPaginatedProductsAsync(int pageNo, int pageSize)
         {
             if (pageNo <= 0 || pageSize <= 0)
-                throw new BadRequestException("Invalid pagination values");
+                throw new BadRequestException(FailureApiMessages.InvalidPagination);
 
             var products = await _context.Products
+                .AsNoTracking()
                 .Include(p => p.Category)
                 .Where(p => p.IsActive && p.Category.IsActive)
+                .OrderByDescending(p => p.CreatedAt)
                 .Skip((pageNo - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -174,7 +215,7 @@ namespace PFS.Infrastructure.Services
             return products.Select(MapToResponseDto).ToList();
         }
 
-        private ProductResponseDto MapToResponseDto(Product product)
+        private static ProductResponseDto MapToResponseDto(Product product)
         {
             return new ProductResponseDto
             {

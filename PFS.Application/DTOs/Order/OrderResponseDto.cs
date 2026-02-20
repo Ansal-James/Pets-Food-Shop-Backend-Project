@@ -9,7 +9,8 @@ namespace PFS.Application.DTOs.Order
     public class OrderResponseDto
     {
         public Guid OrderId { get; set; }
-        public string Status { get; set; } = null!;
+        public string OrderStatus { get; set; } = null!;
+        public string PaymentStatus { get; set; } = "Pending";
         public decimal TotalAmount { get; set; }
         public DateTime CreatedAt { get; set; }
 

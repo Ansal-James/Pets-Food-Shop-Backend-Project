@@ -118,115 +118,129 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AddedToCart" xml:space="preserve">
-    <value>Product added to cart</value>
+    <value>Product added to cart successfully</value>
     <comment>cart</comment>
   </data>
-  <data name="AddWishList" xml:space="preserve">
-    <value>Product added to wishlist</value>
-    <comment>wishlist</comment>
-  </data>
-  <data name="BlockCategory" xml:space="preserve">
-    <value>Category Blocked Successfully</value>
-    <comment>category</comment>
-  </data>
-  <data name="CartFeched" xml:space="preserve">
-    <value>Cart Feched Succefully</value>
+  <data name="CartFetched" xml:space="preserve">
+    <value>Cart fetched successfully</value>
     <comment>cart</comment>
   </data>
-  <data name="CategoryAdd" xml:space="preserve">
-    <value>New Category Added Successfully</value>
-    <comment>category</comment>
-  </data>
-  <data name="CreateProduct" xml:space="preserve">
-    <value>New Product Created Successfully</value>
-    <comment>product</comment>
-  </data>
-  <data name="DeleteCategory" xml:space="preserve">
-    <value>Category Deleted Successfully</value>
-    <comment>category</comment>
-  </data>
-  <data name="FetchAllCategory" xml:space="preserve">
-    <value>All Category Fetched </value>
-    <comment>category</comment>
-  </data>
-  <data name="FetchCategoryById" xml:space="preserve">
-    <value>Category  Fetched </value>
-    <comment>category</comment>
-  </data>
-  <data name="FetchProduct" xml:space="preserve">
-    <value>Product Fetched</value>
-    <comment>product</comment>
-  </data>
-  <data name="FetchProductByCategory" xml:space="preserve">
-    <value>All Product is Fetched By Category</value>
-    <comment>product</comment>
-  </data>
-  <data name="FetchUserOrders" xml:space="preserve">
-    <value>Fetched Users Order</value>
-    <comment>order</comment>
-  </data>
-  <data name="FetchWishlist" xml:space="preserve">
-    <value>Fetched item in Wishlist</value>
-    <comment>wishlist</comment>
-  </data>
-  <data name="LoginSuccess" xml:space="preserve">
-    <value>User Logged Successfully</value>
-    <comment>auth</comment>
-  </data>
-  <data name="OrderDetails" xml:space="preserve">
-    <value>Order Fetched</value>
-    <comment>order</comment>
-  </data>
-  <data name="PlaceOrder" xml:space="preserve">
-    <value>Order Placed Successfully</value>
-    <comment>order</comment>
-  </data>
-  <data name="RemoveCartItem" xml:space="preserve">
+  <data name="CartItemRemoved" xml:space="preserve">
     <value>Cart item removed successfully</value>
     <comment>cart</comment>
   </data>
-  <data name="RemoveWishlist" xml:space="preserve">
-    <value>Items Removed From Wishlist</value>
-    <comment>wishlist</comment>
-  </data>
-  <data name="Search" xml:space="preserve">
-    <value>Search Result</value>
-    <comment>product</comment>
-  </data>
-  <data name="SuccessRegistation" xml:space="preserve">
-    <value>Successfully Completed Registration</value>
-    <comment>auth</comment>
-  </data>
-  <data name="TokenRefresh" xml:space="preserve">
-    <value>Access token refreshed successfully</value>
-    <comment>auth</comment>
-  </data>
-  <data name="UpdateCategory" xml:space="preserve">
-    <value>Category Updated Successfully </value>
-    <comment>category</comment>
-  </data>
-  <data name="UpdatedCart" xml:space="preserve">
-    <value>Cart Updated Successfully</value>
+  <data name="CartUpdated" xml:space="preserve">
+    <value>Cart updated successfully</value>
     <comment>cart</comment>
   </data>
-  <data name="UpdateProduct" xml:space="preserve">
-    <value>Product Updated Successfully</value>
+  <data name="CategoriesFetched" xml:space="preserve">
+    <value>Categories fetched successfully</value>
+    <comment>category</comment>
+  </data>
+  <data name="CategoryCreated" xml:space="preserve">
+    <value>Category created successfully</value>
+    <comment>category</comment>
+  </data>
+  <data name="CategoryDeleted" xml:space="preserve">
+    <value>Category deleted successfully</value>
+    <comment>category</comment>
+  </data>
+  <data name="CategoryFetched" xml:space="preserve">
+    <value>Category Fetched Successfully</value>
+    <comment>category</comment>
+  </data>
+  <data name="CategoryUpdated" xml:space="preserve">
+    <value>Category updated successfully</value>
+    <comment>category</comment>
+  </data>
+  <data name="LoginSuccess" xml:space="preserve">
+    <value>Login successful</value>
+    <comment>auth</comment>
+  </data>
+  <data name="OrderDetails" xml:space="preserve">
+    <value>Order details fetched successfully</value>
+    <comment>order</comment>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>Order placed successfully</value>
+    <comment>order</comment>
+  </data>
+  <data name="OrdersFetched" xml:space="preserve">
+    <value>Orders fetched successfully</value>
+    <comment>order</comment>
+  </data>
+  <data name="PasswordResetSuccess" xml:space="preserve">
+    <value>Password reset successfully</value>
+  </data>
+  <data name="PaymentOrderCreated" xml:space="preserve">
+    <value>Payment order created successfully</value>
+    <comment>payment</comment>
+  </data>
+  <data name="PaymentVerified" xml:space="preserve">
+    <value>Payment completed successfully</value>
+    <comment>payment</comment>
+  </data>
+  <data name="ProductCreated" xml:space="preserve">
+    <value>Product created successfully</value>
     <comment>product</comment>
+  </data>
+  <data name="ProductDeleted" xml:space="preserve">
+    <value>Product deleted successfully</value>
+    <comment>product</comment>
+  </data>
+  <data name="ProductFetched" xml:space="preserve">
+    <value>Product fetched successfully</value>
+    <comment>product</comment>
+  </data>
+  <data name="ProductsFetched" xml:space="preserve">
+    <value>Products fetched successfully</value>
+    <comment>product</comment>
+  </data>
+  <data name="ProductUpdated" xml:space="preserve">
+    <value>Product updated successfully</value>
+    <comment>product</comment>
+  </data>
+  <data name="RefreshTokenSuccess" xml:space="preserve">
+    <value>Token refreshed successfully</value>
+    <comment>auth</comment>
+  </data>
+  <data name="ResetLinkSent" xml:space="preserve">
+    <value>Password reset link generated</value>
   </data>
   <data name="UserBlocked" xml:space="preserve">
     <value>User blocked successfully</value>
-    <comment>user</comment>
+    <comment>admin</comment>
+  </data>
+  <data name="UserDeleted" xml:space="preserve">
+    <value>User deleted successfully</value>
+    <comment>admin</comment>
   </data>
   <data name="UserFetched" xml:space="preserve">
     <value>User fetched successfully</value>
-    <comment>user</comment>
+    <comment>admin</comment>
+  </data>
+  <data name="UserRegistered" xml:space="preserve">
+    <value>User registered successfully</value>
+    <comment>auth</comment>
   </data>
   <data name="UsersFetched" xml:space="preserve">
     <value>Users fetched successfully</value>
-    <comment>user</comment>
+    <comment>admin</comment>
   </data>
-  <data name="UserUnbloked" xml:space="preserve">
-    <value>User unblocked successfully</value>
-    <comment>user</comment>
+  <data name="UserUnBlocked" xml:space="preserve">
+    <value>User UnBlocked Successfully</value>
+    <comment>admin</comment>
+  </data>
+  <data name="WishlistFetched" xml:space="preserve">
+    <value>Wishlist fetched successfully</value>
+    <comment>wishlist</comment>
+  </data>
+  <data name="WishlistItemAdded" xml:space="preserve">
+    <value>Item added to wishlist</value>
+    <comment>wishlist</comment>
+  </data>
+  <data name="WishlistItemRemoved" xml:space="preserve">
+    <value>Item removed from wishlist</value>
+    <comment>wishlist</comment>
   </data>
 </root>

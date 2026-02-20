@@ -58,7 +58,7 @@ namespace PFS.API.Extensions
                         );
                     },
 
-                    // ❌ Logged in but no permission (e.g. User accessing Admin API)
+                    // Logged in but no permission (e.g. User accessing Admin API)
                     OnForbidden = context =>
                     {
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
